@@ -1,0 +1,19 @@
+# Move existing nvon config to bak folder
+mv ~/.config/nvim{,.bak}
+mv ~/.local/share/nvim{,.bak
+mv ~/.local/state/nvim{,.bak}
+mv ~/.cache/nvim{,.bak}
+
+# Install tree-sitter-cli
+npm install -g tree-sitter-cli
+
+# Delete swap file
+rm -rf ~/.local/state/nvim/swap/*
+
+# Install ripgrep for fuzy grep
+sudo rm /etc/apt/sources.list.d/deb.griffo.io.list
+sudo apt update
+sudo apt install ripgrep
+
+# Enable Makrdown Preview on Linux WSL (run in nvom normal mode):
+:call mkdp#util#install()
