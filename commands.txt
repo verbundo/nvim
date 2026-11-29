@@ -15,5 +15,9 @@ sudo rm /etc/apt/sources.list.d/deb.griffo.io.list
 sudo apt update
 sudo apt install ripgrep
 
+# Neo-tree: install fonts on Mac
+brew install --cask font-jetbrains-mono-nerd-font
+# Change iterm2 settings Settings->Profiles->Text->Font to use
+
 # Enable Makrdown Preview on Linux WSL (run in nvom normal mode):
 :call mkdp#util#install()

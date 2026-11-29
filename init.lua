@@ -14,6 +14,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
   end
 end
 vim.opt.rtp:prepend(lazypath)
+vim.opt.autoindent = false
 
 -- Make sure to setup `mapleader` and `maplocalleader` before
 -- loading lazy.nvim so that mappings are correct.
@@ -24,5 +25,67 @@ vim.g.maplocalleader = "\\"
 require("options")
 require("keymaps")
 -- Setup lazy.nvim
-require("lazy").setup("plugins")
+require("lazy").setup({
+  spec = {
+    { import = "plugins" },
+    { import = "plugins/lsp" }
+  }
+})
+
+vim.api.nvim_create_autocmd('LspAttach', {
+  desc = 'LSP Actions with Telescope Integration',
+  callback = function(event)
+    local builtin = require('telescope.builtin')
+    local opts = { buffer = event.buf }
+
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    -- Completion is provided by blink.cmp (lua/plugins/blink-cmp.lua)
+
+    -- Inline parameter names / deduced types
+    if client and client:supports_method('textDocument/inlayHint') then
+      vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+    end
+
+    -- Fuzzy-searchable LSP navigation via Telescope
+    vim.keymap.set('n', 'gd', builtin.lsp_definitions, opts)
+    vim.keymap.set('n', 'gr', builtin.lsp_references, opts)
+    vim.keymap.set('n', 'gi', builtin.lsp_implementations, opts)
+    vim.keymap.set('n', '<leader>ds', builtin.lsp_document_symbols, opts)
+    vim.keymap.set('n', '<leader>D', builtin.diagnostics, opts)
+
+    -- Built-in LSP actions
+    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+    vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
+    vim.keymap.set({ 'n', 'v' }, '<leader>ca', vim.lsp.buf.code_action, opts)
+    vim.keymap.set('n', '<leader>cf', function() vim.lsp.buf.format() end, opts)
+    vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, opts)
+    vim.keymap.set('n', '<leader>ih', function()
+      vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }), { bufnr = event.buf })
+    end, opts)
+
+    -- C/C++: jump between header and source
+    if client and client.name == 'clangd' then
+      vim.keymap.set('n', '<leader>h', '<cmd>LspClangdSwitchSourceHeader<cr>', opts)
+    end
+  end,
+})
+
+-- Nerd Font icons for diagnostics (sign column + inline prefix)
+local diagnostic_icons = {
+  [vim.diagnostic.severity.ERROR] = ' ',
+  [vim.diagnostic.severity.WARN]  = ' ',
+  [vim.diagnostic.severity.INFO]  = ' ',
+  [vim.diagnostic.severity.HINT]  = '󰌵 ',
+}
+
+-- Show diagnostics inline (off by default since Neovim 0.11)
+vim.diagnostic.config({
+  signs = { text = diagnostic_icons },
+  virtual_text = {
+    spacing = 2,
+    prefix = function(diagnostic) return diagnostic_icons[diagnostic.severity] end,
+  },
+  severity_sort = true,
+  float = { border = 'rounded', source = true },
+})
 
