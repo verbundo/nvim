@@ -6,6 +6,34 @@ return {
       { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
   },
   config = function()
+    require("telescope").setup({
+      pickers = {
+        find_files = {
+          layout_config = {
+            width = 0.99,
+            preview_width = 0.65,
+          },
+        },
+        git_status = {
+          layout_config = {
+            width = 0.99,
+            preview_width = 0.65,
+          },
+        },
+        git_commits = {
+          layout_config = {
+            width = 0.99,
+            preview_width = 0.65,
+          },
+        },
+        live_grep = {
+          layout_config = {
+            width = 0.99,
+            preview_width = 0.65,
+          },
+        },
+      },
+    })
     local builtin = require("telescope.builtin")
     vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
     vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })

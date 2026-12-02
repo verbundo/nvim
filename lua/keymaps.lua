@@ -41,6 +41,8 @@ vim.keymap.set('n', 'J', "mzJ`z", { desc = 'Join lines and keep cursor position'
 -- Quick config editing
 vim.keymap.set('n', '<leader>rc', "<Cmd>e ~/.config/nvim/init.lua<CR>", { desc = 'Edit nvim config' })
 
+vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+
 -- Highlight yank
 
 vim.api.nvim_create_autocmd("TextYankPost", {
