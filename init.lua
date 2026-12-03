@@ -1,3 +1,18 @@
+vim.env.CC = "gcc"
+vim.env.CXX = "g++"
+vim.env.CC_x86_64_pc_windows_msvc = "gcc"
+vim.env.CXX_x86_64_pc_windows_msvc = "g++"
+
+if vim.fn.has("win32") == 1 then
+  -- Windows: Use PowerShell (pwsh if installed, otherwise Windows PowerShell)
+  vim.opt.shell = vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell"
+  vim.opt.shellcmdflag = "-NoLogo -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();$PSDefaultParameterValues['Out-File:Encoding']='utf8';"
+  vim.opt.shellredir = '2>&1 | %%{ "$_" } | Out-File %s; exit $LastExitCode'
+  vim.opt.shellpipe = '2>&1 | %%{ "$_" } | Tee-Object %s; exit $LastExitCode'
+  vim.opt.shellquote = ""
+  vim.opt.shellxquote = ""
+end
+
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
